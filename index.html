@@ -448,6 +448,7 @@
       #pgi b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--te);transition:width .4s}
       #hud .panel{position:absolute;top:44px;z-index:8;display:grid;gap:8px;max-height:calc(100vh - 140px);overflow:auto;padding:10px 14px 12px;border-radius:20px;background:rgba(255,246,220,.97);box-shadow:inset 0 -3px 5px rgba(58,29,18,.18),0 6px 0 rgba(58,29,18,.5);touch-action:pan-y;font-size:.85rem}
       #hud #prog{left:0;width:min(440px,calc(100vw - 20px));order:0;flex-basis:auto}
+      #hud #evp{left:0;width:min(330px,calc(100vw - 20px))}
       #hud #mup{left:0;width:min(330px,calc(100vw - 20px));display:flex;flex-wrap:wrap;align-items:center}
       .prow{display:flex;gap:8px;flex-wrap:wrap}
       #hud #sl{margin-left:0;flex-wrap:wrap}
@@ -473,6 +474,18 @@
       #zmc .chip{min-width:52px;font-size:1.15rem}
       #zmh{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:.72rem;opacity:.75;pointer-events:none}
       @media (max-width:640px){#hud .chip,#hud .pill{padding:4px 10px}}
+    #dock{position:fixed;z-index:6;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:5px;padding:5px 8px;border-radius:99px;background:rgba(255,246,220,.94);box-shadow:inset 0 -3px 5px rgba(58,29,18,.18),0 4px 0 rgba(58,29,18,.5);max-width:calc(100vw - 20px)}
+      .dk{display:grid;line-height:1.05;text-align:center;padding:3px 9px 4px;border-radius:12px;font-size:.68rem;font-weight:800;background:linear-gradient(0deg,var(--c) var(--p),rgba(58,29,18,.1) var(--p));transition:background .5s}
+      .dk em{font-style:normal;font-size:.62rem}.dk.cur{outline:2px solid var(--ca)}
+      .dk.ok{color:#fff;background:var(--c);animation:dkg 1.4s infinite alternate}@keyframes dkg{to{box-shadow:0 0 12px 2px #ffd23f}}
+      @media(max-width:700px){#dock{left:auto;right:10px;transform:none;bottom:76px;flex-wrap:wrap;border-radius:16px;justify-content:flex-end}}
+      #hud{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(980px,calc(100vw - 20px));justify-content:center}
+      #hud .panel{left:50% !important;transform:translateX(-50%)}
+      #hud #obp{width:min(380px,calc(100vw - 20px))}
+      @media (max-width:1100px){#hud{top:max(52px,calc(env(safe-area-inset-top) + 44px))}}
+      #obl{display:grid;gap:6px}
+      #obl .chip{display:block;width:100%;text-align:left;border-radius:14px;line-height:1.25}
+      #obl small{display:block;font-weight:700;color:var(--mu)}
     </style>
   </head>
   <body>
@@ -488,6 +501,10 @@
       <b class="pill" id="zn">Calle Real</b>
       <span class="pill" id="vm" title="Delgada: cabes por las grietas. Pesada: rompes las puertas macizas."><span>Inflado</span><div><i id="vb"></i><u style="left: 18%"></u><u style="left: 65%"></u></div></span>
       <button id="mub" class="chip" type="button" aria-expanded="false" aria-controls="mup" title="Música y sonido">🎵 <small id="mua">▾</small></button>
+      <button id="evb" class="chip" type="button" aria-expanded="false" aria-controls="evp" title="Menú de eventos (con contraseña)">🎭 <small id="eva">▾</small></button>
+      <div id="evp" class="panel" hidden aria-label="Menú de eventos"><div id="evl"><label class="pill">🔒 <input id="evpw" type="password" placeholder="Contraseña" autocomplete="off" style="border:0;background:transparent;width:120px;font-weight:800"></label> <button id="evok" class="chip" type="button">Entrar</button></div><div id="evm" hidden><select id="evs" aria-label="Evento" style="padding:6px 10px;border-radius:12px;border:2px solid var(--ca);background:var(--c2);color:var(--ca);font-weight:800;max-width:100%"></select> <button id="evgo" class="chip" type="button">▶ Lanzar</button></div><small class="muted" id="evmsg"></small></div>
+      <button id="obb" class="chip" type="button" aria-expanded="false" aria-controls="obp" title="Objetivos pendientes: toca uno y te guío">🎯 <span id="obn">0</span> <small id="oba">▾</small></button>
+      <div id="obp" class="panel" hidden aria-label="Objetivos pendientes"><b>Objetivos pendientes</b><small class="muted">Toca uno y una flecha te guía hasta allá.</small><div id="obl"></div><button id="obx" class="chip" type="button" hidden>✕ Quitar guía</button></div>
       <span class="pill" id="mi" hidden></span><span class="pill" id="meta"></span>
       <div id="prog" class="panel" hidden aria-label="Progreso del recorrido">
         <div id="pr1">
@@ -505,6 +522,7 @@
         <span class="pill" id="npl">♪ …</span>
       </div>
     </div>
+    <div id="dock" aria-label="Progreso por casas"></div>
     <div id="ctl">
       <button id="bx" class="chip" type="button">Soltar aire</button
       ><button id="bi" class="btn" type="button" hidden>Ver</button>
@@ -524,9 +542,8 @@
           <p class="lead">
             Eres <b>Chela, vecina y guardiana del barrio</b>. Cada casa es una
             sala: la <b>Casa Rosa</b>, la <b>Verde</b>, la <b>Amarilla</b>...
-            Aprende de cada obra, juega en la <b>Casa de Juegos</b>, restaura
-            cuadros e infla figuras… y cuidado: cada tanto suena la alarma y un
-            <b>ladrón</b> intenta llevarse una obra. ¡Atrápalo!
+            Aprende de cada obra, infla o desinfla a Chela para colarte por grietas y puertas macizas… y cuidado: cada tanto suena la alarma y un
+            <b>ladrón</b> intenta llevarse una obra. ¡Atrápalo! Y si cae la noche, el vigilante hace su <b>ronda</b>: escóndete en las cajas. Y ojo: de vez en cuando se cuela un <b>monstruo de volumen</b> (¡los cactus lo desinflan!), se va la luz, escapa un gato gordo o un curador te deja un reto.
           </p>
           <p class="lead">Las obras llevan una <b>etiqueta de color</b> según el Word del proyecto:
             Museo Botero, Museo Nacional, otros museos, esculturas públicas y
@@ -670,7 +687,7 @@
         q: ["#5a3a8c", "#4b2f78"],
       };
       const ZN = {
-        j: "Casa de Juegos", a: "Casa Rosa · Retratos", b: "Casa Verde · Vida cotidiana",
+        j: "Depósito del museo", a: "Casa Rosa · Retratos", b: "Casa Verde · Vida cotidiana",
         c: "Casa Azul · Esculturas del museo", d: "Plazoleta del barrio", e: "Calle Real",
         f: "Casa Naranja · Inicios y memoria", g: "Plaza de esculturas públicas",
         h: "Casa Turquesa · Otros museos", r: "Casa del Rechazo · Obras polémicas",
@@ -863,9 +880,26 @@
         return out;
       };
       const mk = (n, i, j, k) => fr.push({ n, x: (i + 0.5) * T, y: (j + 0.5) * T, k, ti: D[n] ? D[n][0] : "Espacio libre" });
+      const WART = new Set(), FWm = new Map(), FRW = 2 * T, wl = (a, b) => (M[b] || [])[a];
       Object.keys(RN).forEach((k) => {
-        const sl = slots(k, RM[k], RN[k].length);
-        RN[k].forEach((n, q) => sl[q] && mk(n, sl[q][0], sl[q][1], k));
+        const [a, b, c2, d] = RM[k], ns = RN[k].length, cand = [];
+        if (k === "c") for (const y of [5, 9, 13, 17]) for (const x of [34, 40, 46, 52]) cand.push({ fx: (x + 0.5) * T, fy: (y + 0.5) * T });
+        else if (k === "g") for (let q = 0; q < 10; q++) cand.push({ fx: ((q % 2 ? 17 : 8) + (q >> 1) * 18.5 + 0.5) * T, fy: (q % 2 ? 69.5 : 64.5) * T });
+        else {
+          for (let xc = a + 1.2; xc + 1 <= c2 + 0.9; xc += 2.4) {
+            const ts = []; for (let i = Math.floor(xc - 1); i <= Math.floor(xc + 0.999); i++) ts.push([i, b - 1, i, b]);
+            if (ts.every(([i, j, p, q]) => wl(i, j) === "#" && wl(p, q) === k)) cand.push({ o: "n", ax: xc * T, ay: b * T, fx: xc * T, fy: (b + 0.5) * T, ts });
+          }
+          for (let yc = b + 2.4; yc + 1 <= d + 0.9; yc += 2.4) {
+            const ts = []; for (let j = Math.floor(yc - 1); j <= Math.floor(yc + 0.999); j++) ts.push([a - 1, j, a, j]);
+            if (ts.every(([i, j, p, q]) => wl(i, j) === "#" && wl(p, q) === k)) cand.push({ o: "w", ax: a * T, ay: yc * T, fx: (a + 0.5) * T, fy: yc * T, ts });
+          }
+        }
+        RN[k].forEach((n, q) => {
+          const sl = cand[Math.floor((q * cand.length) / ns)]; if (!sl) return;
+          fr.push({ n, x: sl.fx, y: sl.fy, k, ti: D[n] ? D[n][0] : "Espacio libre", o: sl.o, ax: sl.ax, ay: sl.ay });
+          if (sl.ts) { sl.ts.forEach(([i, j]) => WART.add(i + "," + j)); const l = sl.ts[sl.ts.length - 1], key = l[0] + "," + l[1]; (FWm.get(key) || FWm.set(key, []).get(key)).push(fr[fr.length - 1]); }
+        });
       });
       const t2 = (a) => a.map(([c, r]) => ({ x: c * T, y: r * T })),
         PU = t2([[5, 17], [5, 44], [33, 44], [20, 55], [96, 44], [8, 66], [96, 90], [5, 90]]),
@@ -888,7 +922,7 @@
         "Las obras más grandes están en la plaza, al sur.",
         "La Casa Turquesa guarda obras de otros museos. Tiene una puerta maciza.",
         "Mira los dibujos del taller: Botero empezó dibujando.",
-        "Al sur de la Casa de Juegos hay una Rockola: pon música y baila.",
+        "Al sur del Depósito hay una Rockola: pon música y baila.",
         "Al fondo está la Casa del Rechazo: obras censuradas o polémicas.",
       ];
       const NP = [[12, 38], [90, 30], [44, 10], [10, 10], [40, 34], [50, 54], [10, 67], [90, 67], [54, 44]].map(([c, r], i) => ({
@@ -937,11 +971,11 @@
       const CATS = {
           obs: ["Observación", "#eab04a", "Mirar obras, completar casas, enderezar cuadros"],
           apr: ["Aprendizaje", "#5aa3ba", "Leer fichas, retos de año, debates y encargos"],
-          jue: ["Juegos", "#7a5bb0", "Casa de Juegos y taller de inflado"],
+          jue: ["Eventos", "#7a5bb0", "Rondas, sigilo y sorpresas del museo"],
           vig: ["Vigilancia", "#c9512f", "Atrapar ladrones (y cuidar las obras)"],
           des: ["Descubrimientos", "#3f7d5c", "Frutas, notas, baile y datos del museo"],
         },
-        CAPS = { jue: 500, des: 400 },
+        CAPS = { jue: 700, des: 450 },
         RK = [[0, "Visitante curioso"], [150, "Aprendiz de sala"], [400, "Ojo atento"], [800, "Curaduría junior"], [1400, "Curaduría experta"], [2200, "Guardián del museo"]],
         SALAS = ["f", "m", "a", "b", "p", "c", "g"],
         OPC = ["h", "r"],
@@ -991,6 +1025,7 @@
         cv = $("#cv"),
         c = cv.getContext("2d"),
         mm = $("#mm").getContext("2d");
+      ST.splice(0, ST.length, ...ST.filter((q) => !["rit","res","tri","mem","bai","inf"].includes(q[0])), ["sig","Sigilo","#2b2b3a"], ["mon","Domador","#a8324f"], ["gat","Gatero","#e07a05"], ["rel","Relámpago","#7a5bb0"]);
       $("#sl").innerHTML = ST.map(
         ([k, n, col]) =>
           `<i class="st" id="s-${k}" style="--c:${col}" title="${n}"></i>`,
@@ -1027,6 +1062,17 @@
           setTimeout(() => tono(1047, 0.5, 0.15), 160);
         }
       }
+      const DONE = new Set(); let d0 = 0;
+      function casaDone() {
+        SALAS.forEach((k) => {
+          const [a, b] = porSala(k);
+          if (b && a === b && !DONE.has(k)) {
+            DONE.add(k);
+            if (d0) { say(`🏠 ¡${SN[k]} completa! Las luces de la casa se encienden. +60`, 5500); puff(X, Y, "#ffd23f", 40); sh = 0.3; suma(60, "obs"); tono(880, 0.4, 0.15); setTimeout(() => tono(1175, 0.5, 0.15), 160); }
+          }
+        });
+        d0 = 1;
+      }
       let psig = "";
       function prog() {
         const vv = nVis(OBV), tt = OBV.length, pct = tt ? Math.round((vv / tt) * 100) : 0,
@@ -1034,6 +1080,7 @@
           sig = [vv, hv, pts, zon, got.size].join();
         if (sig === psig) return;
         psig = sig;
+        casaDone();
         $("#pgs").textContent = `📊 ${pct}%`;
         $("#pgi b").style.width = pct + "%";
         $("#pgb").title = `${vv} de ${tt} obras vistas · ${RK[i][1]} · ${pts} pts`;
@@ -1042,6 +1089,7 @@
         $("#rb i").style.width = (nx ? ((pts - RK[i][0]) / (nx[0] - RK[i][0])) * 100 : 100) + "%";
         $("#pn").textContent = `${vv} de ${tt} obras vistas · ${pct}% del recorrido · ${got.size}/${ST.length} sellos`;
         $("#pbi").style.width = pct + "%";
+        $("#dock").innerHTML = SALAS.map((k) => { const [a, b] = porSala(k), ok = b && a === b; return `<span class="dk${ok ? " ok" : ""}${zon === k ? " cur" : ""}" style="--c:${FCOL[k][1]};--p:${b ? (a / b) * 100 : 0}%" title="${ZN[k]}: ${a} de ${b}"><b>${SN[k]}</b><em>${a}/${b}${ok ? " ★" : ""}</em></span>`; }).join("");
         $("#ps").innerHTML =
           SALAS.map((k) => {
             const [a, b] = porSala(k), ok = b && a === b;
@@ -1236,6 +1284,8 @@
         else if (near.k === "y") memo();
         else if (near.k === "i") infla();
         else if (near.k === "r") menuMus();
+        else if (near.k === "h") HD = HD ? 0 : near.o;
+        else if (near.k === "N") nxReto();
       }
       function ficha(f) {
         if (f.cr > 0) { f.cr = 0; suma(25, "obs"); puff(X, Y, "#eab04a", 14); tono(740, 0.3, 0.15); say("¡Cuadro enderezado! +25"); return; }
@@ -1920,7 +1970,7 @@
         ev.ap -= dt;
         ev.rush -= dt;
         if (ev.t <= 0) {
-          ev.t = 26 + rnd() * 20;
+          ev.t = 14 + rnd() * 14;
           evento();
         }
         let dx =
@@ -1946,6 +1996,7 @@
           dx /= m;
           dy /= m;
         }
+        if (HD && m > 0.1) HD = 0;
         const r = rr(),
           sp = 460 - v * 14;
         mv(
@@ -2016,15 +2067,7 @@
         });
         if (Math.hypot(EX.x - X, EX.y - Y) < 110)
           near = { k: "x", t: "E · Salir y escribir en la libreta" };
-        if (Math.hypot(SC.x - X, SC.y - Y) < SC.r + 50)
-          near = { k: "s", t: "E · Restaurar la obra" };
-        if (Math.hypot(TR.x - X, TR.y - Y) < 80)
-          near = { k: "q", t: "E · Trivia: ¿qué obra es?" };
-        if (Math.hypot(ME.x - X, ME.y - Y) < 80)
-          near = { k: "y", t: "E · Memoria Botero" };
         if (Math.hypot(JK.x - X, JK.y - Y) < 80) near = { k: "r", t: "E · Rockola: elegir canción" };
-        if (Math.hypot(TA.x - X, TA.y - Y) < 70)
-          near = { k: "i", t: "E · Taller de inflado" };
         NP.forEach((n) => {
           const d = Math.hypot(n.x - X, n.y - Y);
           if (d < 70 && (!near || (near.k === "f" && d < bd)))
@@ -2050,8 +2093,7 @@
                   ? "Hablar"
                   : near.k === "s"
                     ? "Restaurar"
-                    : "miqyr".includes(near.k)
-                      ? "Jugar"
+                    : near.k === "h" ? (HD ? "Salir" : "Esconderse") : "miqyrN".includes(near.k) ? "Jugar"
                       : "Ver";
         CA.forEach((p) => {
           if (p.cd > 0) p.cd -= dt;
@@ -2072,20 +2114,6 @@
             puff(f.x, f.y, "#eab04a", 6);
             tono(700 + (fru % 5) * 90, 0.15, 0.1);
             if (fru >= 20) sello("bod", "¡Bodegón completo! 20 frutas.");
-          }
-        });
-        PI.forEach((p, i) => {
-          p.g = Math.max(0, p.g - dt * 2);
-          if (Math.hypot(p.x - X, p.y - Y) < 34 && p.g < 0.5) {
-            p.g = 1;
-            tono(p.f, 0.7, 0.2);
-            const n = performance.now();
-            if (n - pi.t0 > 9000) {
-              pi.s.clear();
-              pi.t0 = n;
-            }
-            pi.s.add(i);
-            if (pi.s.size === 5) sello("rit", "¡Tocaste el patio completo!");
           }
         });
         NP.forEach((n) => {
@@ -2138,6 +2166,9 @@
         }
         ladronTick(dt, r);
         nuevoTick(dt, r);
+        nxTick(dt, r);
+        ronTick(dt);
+        CAJ.forEach((p) => { if ((ron || MO) && Math.hypot(p.x - X, p.y - Y) < 95) near = { k: "h", o: p, t: HD ? "E · Salir del escondite" : "E · Esconderte en la caja" }; });
         guia();
         pf.forEach((p) => {
           p.l -= dt;
@@ -2388,6 +2419,26 @@
             for (let a = -1; a < 2; a++) if (fl(i + a, j + b)) return 1;
           return 0;
         };
+      function marco(f) {
+        const nt = f.o === "n", [ox, oy] = Pt(f.ax, f.ay), g = near && near.o === f, fc = FCOL[f.k] || FCOL.f, im = f.rb ? null : getImg(f.n), now = performance.now(), w = FRW, h = 58;
+        c.save();
+        c.translate(ox, oy - 14);
+        c.transform(nt ? 0.5 : -0.5, 0.25, 0, 1, 0, 0);
+        if (f.cr > 0) { c.translate(0, -h / 2); c.rotate(0.14 * Math.sin(now / 150)); c.translate(0, h / 2); }
+        c.fillStyle = "rgba(58,29,18,.38)"; c.fillRect(-w / 2 + 7, -h + 7, w, h);
+        if (g) { c.shadowColor = "#ffd678"; c.shadowBlur = 26; }
+        c.fillStyle = fc[1]; c.fillRect(-w / 2, -h, w, h); c.shadowBlur = 0;
+        c.fillStyle = fc[0]; c.fillRect(-w / 2 + 5, -h + 4, w - 10, h - 8);
+        c.fillStyle = f.rb ? "#3a1d12" : "#fff6dc"; c.fillRect(-w / 2 + 9, -h + 8, w - 18, h - 16);
+        if (im && im.complete && im.naturalWidth) {
+          const r = Math.min(60 / im.naturalWidth, 40 / im.naturalHeight), dw = (im.naturalWidth * r) / 0.559, dh = im.naturalHeight * r;
+          c.drawImage(im, -dw / 2, -h / 2 - dh / 2, dw, dh);
+        } else tx(f.rb ? "ROBADA" : "…", 0, -h / 2 + 4, 12, f.rb ? "#ff8a7a" : "#6b4a3a");
+        if (vis.has(f.n)) { c.fillStyle = "#3f7d5c"; c.beginPath(); c.arc(w / 2 - 6, -h + 6, 9, 0, 7); c.fill(); tx("✓", w / 2 - 6, -h + 10, 12, "#fff"); }
+        else { c.fillStyle = `rgba(255,214,90,${0.45 + 0.4 * Math.sin(now / 280 + f.ax)})`; c.beginPath(); c.arc(w / 2 - 6, -h + 6, 6, 0, 7); c.fill(); }
+        c.fillStyle = "#f5ecd6"; c.fillRect(-16, 3, 32, 11); tx(String(f.n), 0, 12, 9);
+        c.restore();
+      }
       function paredIso(i, j, al, col) {
         const x = i * T,
           y = j * T,
@@ -2434,6 +2485,7 @@
             qd(P, Q, 0, 1, 0, 9, "rgba(58,29,18,.28)");
             qd(P, Q, 0, 1, wh - 12, wh - 9, "rgba(255,255,255,.35)");
             qd(P, Q, 0, 1, wh - 9, wh, "#fff6dc");
+            if (WART.has(i + "," + j)) return;
             const sh = SHUT[(i * 3 + j) % SHUT.length];
             if (sd < 30 || (sd >= 44 && sd < 56)) {
               const bal = sd >= 44;
@@ -2459,6 +2511,7 @@
         c.globalAlpha = al;
         if (fl(i + 1, j)) cara(B, C, q[1], hs(j, i + 7));
         if (fl(i, j + 1)) cara(D, C, q[0], hs(i, j));
+        (FWm.get(i + "," + j) || []).forEach((f) => marco(f));
         /* techo de teja de barro */
         po([U(A), U(B), U(C), U(D)], col ? "#c99a32" : low ? "#6fbf73" : "#b9492a");
         if (!col && !low) {
@@ -2498,6 +2551,7 @@
       }
       /* Navegación: objetivo + flecha */
       function meta() {
+        if (OBJC) { const g = OBJC.get(); if (g) return g; OBJC = null; }
         if (th)
           return {
             x: th.x,
@@ -2669,32 +2723,65 @@
         "Antes de los volúmenes, Botero ensayó cubismo y dibujo: visita la sala de Inicios.",
         "Su donación en 2000 dio origen al Museo Botero.",
       ];
-      function evento() {
-        const k = ev.n++ % 2 === 0 && !th ? 9 : (rnd() * 8) | 0;
-        if (k === 9) ladron();
-        else if (k === 0) {
-          for (let i = 0; i < 15; i++) {
-            const [a, b] = FL[(rnd() * FL.length) | 0];
-            FR.push({
-              x: (a + 0.2 + rnd() * 0.6) * T,
-              y: (b + 0.2 + rnd() * 0.6) * T,
-              t: 0,
-            });
+      let HD = 0, ron = null;
+      const CAJ = [];
+      [["j",[[34,78],[40,78],[52,78],[58,78],[34,88],[58,88]]],["e",[[24,57],[70,57],[34,50]]],["q",[[22,104],[76,104]]],["f",[[8,17]]],["a",[[8,42]]],["b",[[94,42]]],["p",[[94,90]]],["c",[[34,17]]],["m",[[8,90]]]].forEach(([k, a]) => a.forEach(([i, j]) => M[j][i] === k && CAJ.push({ x: (i + 0.5) * T, y: (j + 0.5) * T })));
+      const RT = [[20,54],[80,54],[80,66],[46,66],[46,84],[46,66],[20,66]];
+      function evRonda() {
+        if (ron || th) return;
+        ron = { t: 36, i: 0, p: [], al: 0, ang: 0, g: { x: 14 * T + T / 2, y: 54 * T + T / 2 } };
+        say("🔦 ¡Ronda del vigilante! Cuando su linterna te apunte, escóndete en una caja (E).", 7500);
+        tono(220, 0.5, 0.2);
+      }
+      function ronTick(dt) {
+        if (!ron) return;
+        const g = ron.g;
+        ron.t -= dt;
+        if (!ron.p.length) { ron.p = ruta([(g.x / T) | 0, (g.y / T) | 0], RT[ron.i++ % RT.length]); }
+        const q = ron.p[0];
+        if (q) { const dx = q.x - g.x, dy = q.y - g.y, d = Math.hypot(dx, dy), s = 105 * dt; ron.ang = Math.atan2(dy, dx); if (d < s) ron.p.shift(); else { g.x += (dx / d) * s; g.y += (dy / d) * s; } }
+        const dx = X - g.x, dy = Y - g.y, d = Math.hypot(dx, dy);
+        let ve = 0;
+        if (!HD && d < 340) { const da = Math.abs(((Math.atan2(dy, dx) - ron.ang + 9.42) % 6.283) - 3.1416); ve = da > 2.6 && da < 3.15 + 0.5 ? 0 : 0; const ad = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - ron.ang), Math.cos(Math.atan2(dy, dx) - ron.ang))); ve = ad < 0.55; for (let s = 1; s < 9 && ve; s++) if (hit(g.x + (dx * s) / 9, g.y + (dy * s) / 9, 3)) ve = 0; }
+        ron.al = cl(ron.al + (ve ? dt * 1.6 : -dt * 0.8), 0, 1);
+        if (ron.al >= 1) { say("¡Te vieron! El vigilante te lleva a la entrada. -25", 5000); suma(-25, "vig"); X = 46 * T; Y = 54.5 * T; ron = null; HD = 0; sh = 0.4; tono(150, 0.5, 0.3); return; }
+        if (ron.t <= 0) { suma(80, "vig"); sello("sig", "¡Sigilo! Sobreviviste a la ronda sin que te vieran. +80"); say("La ronda terminó: nadie te vio. +80", 5000); ron = null; HD = 0; }
+      }
+      function ronDraw() {
+        if (!ron) return;
+        c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "rgba(12,6,45,.34)"; c.fillRect(0, 0, cv.width, cv.height); c.restore();
+        const g = ron.g; c.fillStyle = `rgba(255,238,160,${0.26 + ron.al * 0.25})`; c.beginPath(); c.moveTo(...Pt(g.x, g.y));
+        for (let a = -0.55; a <= 0.56; a += 0.11) c.lineTo(...Pt(g.x + Math.cos(ron.ang + a) * 340, g.y + Math.sin(ron.ang + a) * 340));
+        c.closePath(); c.fill();
+      }
+      function caja(p, now) {
+        const s = T * 0.9, A = Pt(p.x - s / 2, p.y - s / 2), B = Pt(p.x + s / 2, p.y - s / 2), C = Pt(p.x + s / 2, p.y + s / 2), D = Pt(p.x - s / 2, p.y + s / 2), hh = 50, U = (q) => [q[0], q[1] - hh];
+        const po = (pts, f) => { c.fillStyle = f; c.beginPath(); pts.forEach(([a, b], n) => (n ? c.lineTo(a, b) : c.moveTo(a, b))); c.closePath(); c.fill(); };
+        c.fillStyle = "rgba(58,29,18,.3)"; c.beginPath(); c.ellipse(...Pt(p.x, p.y), 38, 16, 0, 0, 7); c.fill();
+        po([D, C, U(C), U(D)], "#a8703a"); po([B, C, U(C), U(B)], "#8a5a2a"); po([U(A), U(B), U(C), U(D)], "#c99358");
+        c.strokeStyle = "#5a3a0a"; c.lineWidth = 2; c.beginPath(); c.moveTo(...U(D)); c.lineTo(...U(C)); c.lineTo(...U(B)); c.moveTo(D[0], D[1] - 25); c.lineTo(C[0], C[1] - 25); c.stroke();
+        tx("FRÁGIL", (D[0] + C[0]) / 2, (D[1] + C[1]) / 2 - 20, 9, "#3a1d12");
+        if (HD === p) { const [a, b] = U(Pt(p.x, p.y)); c.fillStyle = "#fff"; c.beginPath(); c.arc(a - 8, b - 4, 4, 0, 7); c.arc(a + 8, b - 4, 4, 0, 7); c.fill(); c.fillStyle = "#222"; c.beginPath(); c.arc(a - 8, b - 4, 2, 0, 7); c.arc(a + 8, b - 4, 2, 0, 7); c.fill(); }
+        else if (ron || MO) { c.strokeStyle = `rgba(255,214,90,${0.5 + 0.4 * Math.sin(now / 200)})`; c.lineWidth = 3; c.strokeRect(U(Pt(p.x, p.y))[0] - 30, U(Pt(p.x, p.y))[1] - 8, 60, 50); }
+      }
+      function fracSala(k) { const t = fr.filter((f) => f.k === k && f.n <= NW && D[f.n]); return t.length ? t.filter((f) => vis.has(f.n)).length / t.length : 0; }
+      function salasVivas(now) {
+        SALAS.concat(OPC).forEach((k) => {
+          const [a, b, c2, d] = RM[k], r = fracSala(k), W_ = (c2 - a + 1) * T, H_ = (d - b + 1) * T;
+          c.fillStyle = `rgba(30,18,60,${0.3 * (1 - r)})`; c.fillRect(a * T, b * T, W_, H_);
+          if (r >= 1) {
+            for (let q = 0; q < 16; q++) { const sn = (Math.sin(now / 400 + q * 1.7) + 1) / 2; c.fillStyle = `rgba(255,226,120,${0.15 + 0.55 * sn})`; c.beginPath(); c.arc(a * T + (((q * 977) % 1000) / 1000) * W_, b * T + (((q * 613) % 1000) / 1000) * H_, 5 + sn * 8, 0, 7); c.fill(); }
+            c.strokeStyle = "rgba(255,210,90,.75)"; c.lineWidth = 10; c.strokeRect(a * T + 5, b * T + 5, W_ - 10, H_ - 10);
           }
-          say("¡Lluvia de frutas! Llegó un bodegón nuevo.", 5000);
-        } else if (k === 1) {
-          ev.ap = 12;
-          say("¡Apagón! Ves poco: camina con calma.", 5000);
-        } else if (k === 2) {
-          ev.rush = 14;
-          say("¡El guardia sale a toda prisa! Aléjate.", 5000);
-        } else if (k === 3) hablar();
-        else if (k > 4) evNuevo(k);
-        else {
-          say("📢 Dato del museo: " + datoGuion(), 7000);
-          suma(10, "des");
-        }
-        tono(330, 0.3, 0.2);
+        });
+      }
+      function cartel(k, now) {
+        const [a, b, c2] = RM[k], [px, py] = Pt(((a + c2 + 1) / 2) * T, b * T), t = fr.filter((f) => f.k === k && f.n <= NW && D[f.n]), n = t.filter((f) => vis.has(f.n)).length, ok = t.length && n === t.length, y = py - WH - 62 + Math.sin(now / 500 + a) * 3, col = (FCOL[k] || FCOL.f)[1];
+        c.fillStyle = "#5a2d17"; c.fillRect(px - 2, y + 20, 4, 40);
+        if (ok) { c.shadowColor = "#ffd23f"; c.shadowBlur = 22; }
+        c.fillStyle = col; c.beginPath(); c.roundRect(px - 62, y - 6, 124, 30, 10); c.fill(); c.shadowBlur = 0;
+        c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(px - 54, y + 17, 108, 4); c.fillStyle = "#fff6dc"; c.fillRect(px - 54, y + 17, t.length ? (108 * n) / t.length : 0, 4);
+        tx(`${ok ? "★ " : ""}${SN[k]} ${n}/${t.length}`, px, y + 12, 13, "#fff6dc");
       }
       /* Sala de Juegos */
       function trivia() {
@@ -2939,22 +3026,7 @@
           }
         decor((q) => q === "r" || q === "o");
         fuente(now);
-        pista(now);
-        PI.forEach((p) => {
-          c.fillStyle = `rgba(255,246,220,${0.35 + p.g * 0.65})`;
-          c.fillRect(p.x - 26, p.y - 26, 52, 52);
-          c.strokeStyle = "#4a8fa8";
-          c.lineWidth = 4;
-          c.strokeRect(p.x - 26, p.y - 26, 52, 52);
-        });
-        c.fillStyle = "#d9962c";
-        c.beginPath();
-        c.arc(SC.x, SC.y, SC.r, 0, 7);
-        c.fill();
-        c.fillStyle = "#f6c875";
-        c.beginPath();
-        c.arc(SC.x - 14, SC.y - 16, SC.r * 0.55, 0, 7);
-        c.fill();
+        salasVivas(now);
         const E = (x, y, fn, dd = 0) =>
           es.push({ d: x + y + dd, f: () => up(x, y, fn) });
         COL.forEach(([i, j]) =>
@@ -2965,19 +3037,14 @@
         DEC.forEach((d) => {
           if (d[0] !== "r" && d[0] !== "o") E(d[1], d[2], () => decor(0, d));
         });
-        fr.forEach((q) => E(q.x, q.y, () => mark(q), 70));
+        fr.forEach((q) => q.o || E(q.x, q.y, () => mark(q), 70));
         NP.forEach((n) => {
           E(n.x, n.y, () => fig(n.x, n.y, 22, n.c, "#7d2c15", 1));
           if (Math.hypot(n.x - X, n.y - Y) < 110)
             E(n.x, n.y, () => bubble(n.l, n.x, n.y - 70), 600);
         });
         E(G.x, G.y, () => fig(G.x, G.y, 34, "#1f4a3a", "#3a1d12", 1));
-        es.push(
-          { d: TA.x + TA.y, f: () => est(TA, "INFLAR", "#c9512f") },
-          { d: JK.x + JK.y, f: () => est(JK, "ROCKOLA", "#7a5bb0") },
-          { d: TR.x + TR.y, f: () => est(TR, "TRIVIA", "#7a5bb0") },
-          { d: ME.x + ME.y, f: () => est(ME, "MEMORIA", "#3f7d5c") },
-        );
+        es.push({ d: JK.x + JK.y, f: () => est(JK, "ROCKOLA", "#7a5bb0") });
         PU.forEach((p) =>
           E(p.x, p.y, () => {
             c.fillStyle = "#7d2c15";
@@ -3027,17 +3094,14 @@
         });
         BAN.forEach(([x1, y1, x2, y2]) => es.push({ d: Math.max(x1 + y1, x2 + y2) + 900, f: () => bandera(x1, y1, x2, y2) }));
         nuevoDraw(E, now);
-        E(SC.x, SC.y + SC.r, () =>
-          tx("obra por restaurar", SC.x, SC.y + SC.r + 22, 13),
-        );
+        nxDraw(E, now);
         E(EX.x, EX.y, () => tx("SALIDA", EX.x, EX.y - 4, 16, "#c9512f"));
         if (th)
           E(th.x, th.y, () => {
             fig(th.x, th.y, 22, "#2b2b3a", "#111", 1);
             tx("!", th.x, th.y - 60 + Math.sin(now / 120) * 4, 30, "#d22");
           });
-        E(X, Y, () =>
-          fig(
+        E(X, Y, () => HD ? 0 : fig(
             X,
             Y,
             rr(),
@@ -3054,9 +3118,13 @@
               joy,
           ),
         );
+        CAJ.forEach((p) => es.push({ d: p.x + p.y + 2, f: () => caja(p, now) }));
+        SALAS.concat(OPC).forEach((k) => { const [a, b, c2] = RM[k]; es.push({ d: (Math.floor((a + c2 + 1) / 2) + b) * T + 3, f: () => cartel(k, now) }); });
+        if (ron) E(ron.g.x, ron.g.y, () => { fig(ron.g.x, ron.g.y, 26, "#1f2a4a", "#111", 1); if (ron.al > 0.15) tx("!", ron.g.x, ron.g.y - 64, 30, "#d22"); });
         es.sort((a, b) => a.d - b.d);
         c.setTransform(k, 0, 0, k, e, f);
         es.forEach((o) => o.f());
+        ronDraw();
         pf.forEach((p) => {
           const [a, b] = Pt(p.x, p.y);
           c.globalAlpha = cl(p.l * 2, 0, 1);
@@ -3115,10 +3183,11 @@
           const w = c.measureText(near.t).width + 28;
           c.fillStyle = "#3a1d12";
           c.beginPath();
-          c.roundRect(VW / 2 - w / 2, VH - 64, w, 32, 16);
+          c.roundRect(VW / 2 - w / 2, VH - 92, w, 32, 16);
           c.fill();
-          tx(near.t, VW / 2, VH - 43, 15, "#fbebc6");
+          tx(near.t, VW / 2, VH - 71, 15, "#fbebc6");
         }
+        nxHud(dpr, VW, VH, now);
         if (joy) {
           c.setTransform(dpr, 0, 0, dpr, 0, 0);
           c.strokeStyle = "rgba(255,246,220,.7)";
@@ -3138,6 +3207,7 @@
           c.fill();
         }
         mapa();
+        nxMini();
         if (th) {
           mm.fillStyle = "#e22";
           mm.fillRect(
@@ -3405,21 +3475,6 @@
         });
       }
       function nuevoTick(dt, r) {
-        if (zon === "q") {
-          dtm -= dt;
-          if (dtm <= 0) { dtm = MON ? 0.9 : 2; const d = DF[(rnd() * DF.length) | 0]; d.l = 2.2; d.k = 0; }
-          DF.forEach((d) => {
-            if (d.l <= 0) return;
-            d.l -= dt;
-            if (!d.k && Math.abs(d.x - X) < 1.7 * T && Math.abs(d.y - Y) < 1.7 * T) {
-              d.k = 1;
-              if (MON) {
-                dn++; L("dn", dn); suma(8, "des"); puff(d.x, d.y, "#f6c875", 14); tono(520 + (dn % 7) * 70, 0.2, 0.12);
-                if (dn >= 15) sello("bai", "¡Bailarín! 15 baldosas pisadas a tiempo.");
-              } else say("Pon música (♪ o la Rockola) para sumar al bailar.", 2500);
-            }
-          });
-        }
         NT.forEach((n) => {
           if (!n.t && Math.hypot(n.x - X, n.y - Y) < r + 24) { n.t = 1; suma(10, "des"); puff(n.x, n.y, "#7a5bb0", 8); tono(900, 0.15, 0.12); }
         });
@@ -3459,7 +3514,7 @@
           [OBV.length, `obras en ${SALAS.length} casas y plazas`],
           [OBH.length, "obras fuera del museo o polémicas (opcional)"],
           [Object.keys(GU).length, "fichas con historia, reflexión y crítica"],
-          [4, "juegos en la Casa de Juegos y el taller"],
+          [4, "eventos: rondas, sigilo y sorpresas"],
           [SG.length, "canciones de la banda sonora"],
           [ST.length, "sellos por conseguir"],
         ].map(([n, t]) => `<div class="nm"><b>${n}</b><span>${t}</span></div>`).join("");
@@ -3545,13 +3600,384 @@
           <h3>Sellos</h3>
           <div>${ST.map(([k, n, col]) => `<span class="tg${got.has(k) ? "" : " no"}" style="--c:${col}">${n}</span>`).join("")}</div>
           ${nota ? `<h3>Tu libreta</h3><div class="note">${nota.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</div>` : ""}
-          <div class="btns"><button class="btn" id="r-nuevo" type="button">Nuevo recorrido</button><button class="btn s" id="r-print" type="button">Guardar / imprimir resumen</button></div>`;
+          <div class="btns"><button class="btn" id="r-nuevo" type="button">Nuevo recorrido</button><button class="btn s" id="r-print" type="button">Guardar / imprimir resumen</button>${window.parent !== window ? '<button class="btn" id="r-ruta" type="button">Continuar la ruta →</button>' : ""}</div>`;
         $("#r-nuevo").onclick = reiniciar;
         $("#r-print").onclick = () => window.print();
+        /* CONEXIÓN CON LA RUTA: avisa al mapa que este museo terminó */
+        const rRuta = $("#r-ruta");
+        if (rRuta) rRuta.onclick = () => { try { window.parent.postMessage({ tipo: "museo-completo", museo: "botero", stats: Array.from(document.querySelectorAll('#res .k')).slice(0, 6).map((d) => [((d.querySelector('span') || {}).textContent || '').trim(), ((d.querySelector('b') || {}).textContent || '').trim()]) }, "*"); } catch (e) {} };
         ["#hud", "#mm", "#ctl"].forEach((q) => ($(q).hidden = true));
         $("#res").hidden = false;
         $("#res").scrollTop = 0;
       }
+      /* ===== MÓDULO NX: monstruos boterianos, apagón, globos, gato fugitivo, temblor y retos del curador ===== */
+      const CHE = { get x() { return X; }, set x(q) { X = q; }, get y() { return Y; }, set y(q) { Y = q; } };
+      const GL = [], LU = [];
+      let MO = null, CT = null, RE = null, GLt = 0, LUt = 0, CTt = 0, REt = 0, nxLast = "", rj = (rnd() * 3) | 0;
+      const MN = {
+        toro: ["🐂", "Toro", "#c98a52", "¡Un Toro boteriano, redondo como un globo! Esquiva sus embestidas y llévalo hacia un cactus 🌵."],
+        gato: ["🐈", "Gato gordo", "#e8a14f", "¡El Gato gordo se escapó de un cuadro! Cuidado con sus saltos: llévalo hacia un cactus 🌵."],
+        paj: ["🐦", "Pájaro de volumen", "#4fa3b8", "¡Un Pájaro de volumen aterrizó! No vuela, solo embiste: llévalo a un cactus 🌵 o escóndete en una caja."],
+      };
+      const yrOf = (n) => { const m = ((GU[n] && GU[n].f) || "").match(/\b(1[89]\d\d|20\d\d)\b/); return m ? +m[1] : 0; };
+      const lejos = (a, b) => {
+        let i, j, d;
+        for (let q = 0; q < 80; q++) { [i, j] = FL[(rnd() * FL.length) | 0]; d = Math.hypot((i + 0.5) * T - X, (j + 0.5) * T - Y); if (d > a && d < b) break; }
+        return { x: (i + 0.5) * T, y: (j + 0.5) * T, i, j };
+      };
+      /* --- Elección de evento (se mezcla con ladrón, ronda y los demás) --- */
+      function nxPick() {
+        if (MO || CT || RE || GL.length || LU.length || th || ron || ev.ap > 0 || ev.con > 0) return 0;
+        const ops = [evGlobos, evApag, evGato, evReto, evReto, evTemblor];
+        if (vis.size >= 2) ops.push(evMon, evMon);
+        const o = ops.filter((f) => f.name !== nxLast), f = o[(rnd() * o.length) | 0];
+        nxLast = f.name; f(); return 1;
+      }
+      function evMon(kk) {
+        const k = kk || ["toro", "gato", "paj"][(rnd() * 3) | 0],
+          s = [TH0, [20, 54], [80, 54], [46, 84]].map(([i, j]) => ({ x: (i + 0.5) * T, y: (j + 0.5) * T })).sort((a, b) => Math.hypot(b.x - X, b.y - Y) - Math.hypot(a.x - X, a.y - Y))[0];
+        MO = { k, x: s.x, y: s.y, p: [], rp: 0, life: 30, st: "chase", stt: 0, cd: 4, hc: 0, hug: 0, lose: 0, sq: 1, ang: 0, vx: 0, vy: 0 };
+        sh = 0.4; tono(110, 0.6, 0.25); say(MN[k][3], 7500);
+      }
+      function monEnd() { MO = null; HD = 0; }
+      function monTick(dt, r) {
+        const m = MO;
+        m.life -= dt; m.stt -= dt; m.hc -= dt; m.cd -= dt;
+        if (m.st === "pop") {
+          m.sq -= dt * 0.8; m.ang += dt * 7;
+          const nx = m.x + Math.cos(m.ang) * 380 * dt, ny = m.y + Math.sin(m.ang) * 380 * dt;
+          if (!hit(nx, ny, 30)) { m.x = nx; m.y = ny; } else m.ang += 2.4;
+          puff(m.x, m.y, "#fff6dc", 1);
+          if (m.sq <= 0.15) monEnd();
+          return;
+        }
+        for (const p of CA) if (Math.hypot(p.x - m.x, p.y - m.y) < 80) {
+          m.st = "pop"; m.sq = 1; m.ang = rnd() * 6.28; suma(120, "jue"); sh = 0.5;
+          puff(m.x, m.y, "#3f7d5c", 30); tono(90, 0.5, 0.25); setTimeout(() => tono(1200, 0.6, 0.12), 150);
+          sello("mon", "¡Domador de monstruos! El cactus desinfló a la bestia.");
+          say("¡PPPFFFFF! El cactus lo pinchó y sale volando desinflado. +120", 6000);
+          return;
+        }
+        if (m.life <= 0) { suma(50, "jue"); say("El monstruo se aburrió y se fue. ¡Sobreviviste! +50", 5000); return monEnd(); }
+        const tg = HD || { x: X, y: Y }, d = Math.hypot(tg.x - m.x, tg.y - m.y);
+        if (HD) {
+          m.lose += dt;
+          if (m.lose > 4) { suma(60, "jue"); say("Perdió tu rastro: ¡las cajas FRÁGIL salvan! +60", 5000); return monEnd(); }
+        } else m.lose = Math.max(0, m.lose - dt);
+        if (m.st === "dizzy") { if (m.stt <= 0) m.st = "chase"; return; }
+        if (m.st === "warn") { if (m.stt <= 0) { m.st = "dash"; m.stt = 0.75; } return; }
+        if (m.st === "dash") {
+          const nx = m.x + m.vx * 440 * dt, ny = m.y + m.vy * 440 * dt;
+          if (hit(nx, ny, 36)) { m.st = "dizzy"; m.stt = 2.4; sh = 0.4; puff(m.x, m.y, "#c9a45a", 18); tono(110, 0.3, 0.25); say("¡PUM! Se estrelló y quedó mareado. ¡Aprovecha!"); return; }
+          m.x = nx; m.y = ny; if (rnd() < 0.5) puff(m.x, m.y, "#c9a45a", 1);
+          if (m.stt <= 0) { m.st = "chase"; m.cd = 6; }
+        } else {
+          m.rp -= dt;
+          if (m.rp <= 0) { m.rp = 0.45; m.p = ruta([(m.x / T) | 0, (m.y / T) | 0], [(tg.x / T) | 0, (tg.y / T) | 0]); }
+          const q = m.p[0];
+          if (q) { const dx = q.x - m.x, dy = q.y - m.y, dd = Math.hypot(dx, dy), s = (HD ? 90 : 150) * dt; if (dd < s) m.p.shift(); else { m.x += (dx / dd) * s; m.y += (dy / dd) * s; } }
+          if (!HD && m.cd <= 0 && d < 520 && d > 140) { m.st = "warn"; m.stt = 0.9; const a = Math.atan2(Y - m.y, X - m.x); m.vx = Math.cos(a); m.vy = Math.sin(a); tono(260, 0.4, 0.15); }
+        }
+        if (!HD && m.hc <= 0 && (m.st === "chase" || m.st === "dash") && Math.hypot(m.x - X, m.y - Y) < r + 62) {
+          m.hc = 2.2; m.hug++; m.st = "chase"; m.cd = 5; v = Math.max(0.8, v - 1.5); sh = 0.35;
+          const a = Math.atan2(Y - m.y, X - m.x);
+          for (let k = 0; k < 10; k++) mv(CHE, Math.cos(a) * 16, Math.sin(a) * 16, r);
+          tono(140, 0.3, 0.2); puff(X, Y, "#fff6dc", 12);
+          if (m.hug >= 3) { say("¡Tres abrazos! El monstruo se va contento. Sin premio, pero sin rencor.", 5000); return monEnd(); }
+          say(`¡Abrazo boteriano! (${m.hug}/3) Te desinfló un poco.`);
+        }
+      }
+      function monDraw(m, now) {
+        const s = m.sq, x = m.x + (m.st === "warn" ? Math.sin(now / 28) * 5 : 0), y = m.y, b = Math.sin(now / 170) * 3 * s, col = MN[m.k][2],
+          o = (px, py, rx, ry, f) => { c.fillStyle = f; c.beginPath(); c.ellipse(px, py, rx, ry, 0, 0, 7); c.fill(); };
+        o(x, y + 8, 80 * s, 20 * s, "rgba(58,29,18,.28)");
+        c.fillStyle = "#3a1d12"; c.fillRect(x - 36 * s, y - 20 * s, 9 * s, 22 * s); c.fillRect(x + 27 * s, y - 20 * s, 9 * s, 22 * s);
+        if (m.k === "gato") { c.strokeStyle = col; c.lineWidth = 11 * s; c.beginPath(); c.arc(x + 78 * s, y - 70 * s + b, 26 * s, 1.6, 4.4); c.stroke(); }
+        if (m.k === "paj") { o(x - 72 * s, y - 70 * s + b, 18 * s, 34 * s, "#3f8aa0"); o(x + 72 * s, y - 70 * s + b, 18 * s, 34 * s, "#3f8aa0"); }
+        o(x, y - 66 * s + b, 76 * s, 64 * s, col);
+        o(x - 26 * s, y - 92 * s + b, 28 * s, 16 * s, "rgba(255,255,255,.25)");
+        const hy = y - 138 * s + b;
+        o(x, hy, 33 * s, 30 * s, col);
+        if (m.k === "gato") { c.fillStyle = col; [-1, 1].forEach((d) => { c.beginPath(); c.moveTo(x + d * 10 * s, hy - 24 * s); c.lineTo(x + d * 32 * s, hy - 50 * s); c.lineTo(x + d * 32 * s, hy - 12 * s); c.fill(); }); }
+        if (m.k === "toro") { c.strokeStyle = "#fff6dc"; c.lineWidth = 6 * s; [-1, 1].forEach((d) => { c.beginPath(); c.moveTo(x + d * 26 * s, hy - 16 * s); c.quadraticCurveTo(x + d * 52 * s, hy - 20 * s, x + d * 44 * s, hy - 48 * s); c.stroke(); }); }
+        if (m.k === "paj") { [-8, 0, 8].forEach((d) => o(x + d * s, hy - 32 * s, 5 * s, 9 * s, "#e0558a")); c.fillStyle = "#f0a030"; c.beginPath(); c.moveTo(x - 9 * s, hy + 4 * s); c.lineTo(x + 9 * s, hy + 4 * s); c.lineTo(x, hy + 22 * s); c.fill(); }
+        c.fillStyle = "#3a1d12"; c.fillRect(x - 14 * s, hy - 8 * s, 5 * s, 5 * s); c.fillRect(x + 9 * s, hy - 8 * s, 5 * s, 5 * s);
+        o(x - 21 * s, hy + 6 * s, 6 * s, 4 * s, "rgba(238,120,120,.7)"); o(x + 21 * s, hy + 6 * s, 6 * s, 4 * s, "rgba(238,120,120,.7)");
+        if (m.k !== "paj") o(x, hy + 14 * s, 7 * s, 4 * s, "#b83a3a");
+        if (m.k === "toro") { c.strokeStyle = "#eab04a"; c.lineWidth = 3; c.beginPath(); c.arc(x, hy + 8 * s, 6 * s, 0, 7); c.stroke(); }
+        if (m.st === "warn") tx("!", x, hy - 70 * s, 44, "#d22");
+        if (m.st === "dizzy") tx("✦ ✦", x + Math.sin(now / 120) * 20, hy - 56 * s, 26, "#eab04a");
+      }
+      /* --- Apagón con luciérnagas, globos, gato, temblor y reto --- */
+      function evApag() {
+        ev.ap = 28; LUt = 28; LU.length = 0;
+        for (let i = 0; i < 6; i++) { const p = lejos(200, 650); LU.push({ x: p.x, y: p.y }); }
+        say("🕯️ ¡Se fue la luz! Sigue el brillo de las luciérnagas ✦ y recógelas todas.", 7000); tono(120, 0.6, 0.2);
+      }
+      function evGlobos() {
+        GLt = 24;
+        for (let i = 0; i < 11; i++) { const p = lejos(80, 700); GL.push({ x: p.x, y: p.y, a: rnd() * 6.28, c: CO[i % 5], g: i % 6 === 5, d: 0 }); }
+        say("🎈 ¡Fiesta de globos! Revéntalos tocándolos: cada uno te infla un poquito.", 6000);
+      }
+      function evGato() {
+        const p = lejos(400, 800); CT = { x: p.x, y: p.y, a: rnd() * 6.28, tm: 0 }; CTt = 32;
+        say("🐈 ¡Se escapó el gato gordo de un cuadro! Atrápalo (si se cuela por una grieta, desinfla con X).", 7000);
+      }
+      function evTemblor() {
+        mez(fr.filter((f) => f.n <= NW && !f.rb && !(f.cr > 0))).slice(0, 3).forEach((f) => (f.cr = 40));
+        sh = 1; tono(90, 0.8, 0.3);
+        say("🌋 ¡Temblor! Se torcieron 3 cuadros: acércate a cada uno y pulsa E para enderezarlos.", 7000);
+      }
+      function evReto() {
+        const p = lejos(300, 900); RE = { x: p.x, y: p.y }; REt = 45;
+        say(`❓ Un curador dejó un reto en ${(ZN[M[p.j][p.i]] || "el museo").split(" · ")[0]}. Búscalo en el mapa y pulsa E.`, 7000);
+      }
+      function nxTick(dt, r) {
+        if (MO) monTick(dt, r);
+        if (GL.length && (GLt -= dt) <= 0) { GL.length = 0; say("Los globos se fueron volando."); }
+        GL.forEach((g) => {
+          g.a += (rnd() - 0.5) * 3 * dt;
+          const nx = g.x + Math.cos(g.a) * 55 * dt, ny = g.y + Math.sin(g.a) * 55 * dt;
+          if (hit(nx, ny, 16)) g.a += 2.2; else { g.x = nx; g.y = ny; }
+          if (!g.d && Math.hypot(g.x - X, g.y - Y) < r + 26) {
+            g.d = 1; puff(g.x, g.y, g.g ? "#f6c93a" : g.c, 12); tono(520 + rnd() * 380, 0.12, 0.1);
+            if (g.g) { suma(25, "des"); say("✨ ¡Globo dorado! +25"); } else { suma(6, "des"); v = Math.min(9.3, v + 0.3); }
+          }
+        });
+        if (GL.some((g) => g.d)) { GL.splice(0, GL.length, ...GL.filter((g) => !g.d)); if (!GL.length) { suma(30, "jue"); say("🎈 ¡Reventaste todos los globos! +30", 4500); } }
+        if (LU.length) {
+          for (let i = LU.length - 1; i >= 0; i--) if (Math.hypot(LU[i].x - X, LU[i].y - Y) < r + 30) {
+            puff(LU[i].x, LU[i].y, "#ffe27a", 10); tono(700 + i * 90, 0.2, 0.1); suma(8, "des"); LU.splice(i, 1);
+            if (!LU.length) { ev.ap = 0; LUt = 0; suma(50, "jue"); say("💡 ¡Volvió la luz! +50", 4500); }
+          }
+          if (LU.length && (LUt -= dt) <= 0) { LU.length = 0; ev.ap = 0; say("Volvió la luz del museo."); }
+        }
+        if (CT) {
+          const d = Math.hypot(CT.x - X, CT.y - Y);
+          if ((CT.tm -= dt) <= 0) { CT.tm = 0.5 + rnd() * 0.9; CT.a = d < 340 ? Math.atan2(CT.y - Y, CT.x - X) + (rnd() - 0.5) * 1.7 : rnd() * 6.28; }
+          const s = (d < 340 ? 290 : 80) * dt, nx = CT.x + Math.cos(CT.a) * s, ny = CT.y + Math.sin(CT.a) * s;
+          if (!hit(nx, CT.y, 14)) CT.x = nx; else { CT.a = Math.PI - CT.a; CT.tm = 0.2; }
+          if (!hit(CT.x, ny, 14)) CT.y = ny; else { CT.a = -CT.a; CT.tm = 0.2; }
+          if (d < r + 26) { CT = null; suma(60, "des"); puff(X, Y, "#e07a05", 20); tono(880, 0.3, 0.15); sello("gat", "¡Gatero! Atrapaste al gato gordo: ronronea feliz."); say("😺 ¡Atrapado! Ronronea como un motor. +60", 5000); }
+          else if ((CTt -= dt) <= 0) { CT = null; say("El gato volvió solo a su cuadro."); }
+        }
+        if (RE) {
+          if ((REt -= dt) <= 0) { RE = null; say("El curador recogió su reto y se fue."); }
+          else if (Math.hypot(RE.x - X, RE.y - Y) < 90) near = { k: "N", t: "E · Aceptar el reto del curador" };
+        }
+      }
+      function nxDraw(E, now) {
+        if (MO) E(MO.x, MO.y, () => monDraw(MO, now), 20);
+        GL.forEach((g) => E(g.x, g.y, () => {
+          const b = Math.sin(now / 300 + g.x) * 5 - 62;
+          c.fillStyle = "rgba(58,29,18,.2)"; c.beginPath(); c.ellipse(g.x, g.y + 6, 14, 5, 0, 0, 7); c.fill();
+          c.strokeStyle = "#6b4a3a"; c.lineWidth = 2; c.beginPath(); c.moveTo(g.x, g.y + b + 26); c.lineTo(g.x + 4, g.y + 4); c.stroke();
+          c.fillStyle = g.g ? "#f6c93a" : g.c; c.beginPath(); c.ellipse(g.x, g.y + b, 22, 26, 0, 0, 7); c.fill();
+          c.fillStyle = "rgba(255,255,255,.45)"; c.beginPath(); c.ellipse(g.x - 8, g.y + b - 9, 6, 9, 0, 0, 7); c.fill();
+          if (g.g) tx("✦", g.x + 14, g.y + b - 20 + Math.sin(now / 150) * 3, 16, "#fff6dc");
+        }));
+        if (CT) E(CT.x, CT.y, () => {
+          const x = CT.x, y = CT.y;
+          c.fillStyle = "rgba(58,29,18,.25)"; c.beginPath(); c.ellipse(x, y + 4, 22, 7, 0, 0, 7); c.fill();
+          c.strokeStyle = "#e07a05"; c.lineWidth = 6; c.beginPath(); c.arc(x + 22, y - 20, 10, 1.4, 4.2); c.stroke();
+          c.fillStyle = "#f0a040"; c.beginPath(); c.ellipse(x, y - 16, 22, 18, 0, 0, 7); c.fill();
+          c.beginPath(); c.arc(x, y - 38, 12, 0, 7); c.fill();
+          [-1, 1].forEach((d) => { c.beginPath(); c.moveTo(x + d * 4, y - 46); c.lineTo(x + d * 12, y - 58); c.lineTo(x + d * 13, y - 42); c.fill(); });
+          c.fillStyle = "#3a1d12"; c.fillRect(x - 6, y - 41, 3, 4); c.fillRect(x + 3, y - 41, 3, 4);
+          c.strokeStyle = "#3a1d12"; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 14, y - 34); c.lineTo(x - 6, y - 35); c.moveTo(x + 14, y - 34); c.lineTo(x + 6, y - 35); c.stroke();
+        });
+        if (RE) E(RE.x, RE.y, () => {
+          const b = Math.sin(now / 250) * 6;
+          c.fillStyle = "rgba(58,29,18,.3)"; c.beginPath(); c.ellipse(RE.x, RE.y + 8, 34, 12, 0, 0, 7); c.fill();
+          c.fillStyle = "#7a5bb0"; c.fillRect(RE.x - 22, RE.y - 34, 44, 42);
+          c.fillStyle = "#fff6dc"; c.beginPath(); c.arc(RE.x, RE.y - 58 + b, 22, 0, 7); c.fill();
+          tx("?", RE.x, RE.y - 49 + b, 34, "#7a5bb0");
+        });
+      }
+      function nxHud(dpr, VW, VH, now) {
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const z = cl(Math.min(VW / 860, VH / 560), 0.6, 1.25);
+        LU.forEach((l) => {
+          const [a, b] = Pt(l.x, l.y), sx = (a - cx) * z, sy = (b - cy) * z - 20 * z, g = c.createRadialGradient(sx, sy, 1, sx, sy, 38 * z);
+          g.addColorStop(0, "rgba(255,240,150,1)"); g.addColorStop(1, "rgba(255,220,80,0)");
+          c.globalAlpha = 0.6 + 0.4 * Math.sin(now / 200 + l.x); c.fillStyle = g; c.beginPath(); c.arc(sx, sy, 38 * z, 0, 7); c.fill();
+        });
+        c.globalAlpha = 1;
+        const tq = fr.filter((f) => f.cr > 0).length,
+          t = MO ? `${MN[MO.k][0]} ${MN[MO.k][1]} · ${Math.ceil(MO.life)} s · 🌵 lo desinfla · 📦 escóndete (E)`
+            : LU.length ? `🕯️ Luciérnagas: faltan ${LU.length} · ${Math.ceil(LUt)} s`
+            : GL.length ? `🎈 Globos: quedan ${GL.length} · ${Math.ceil(GLt)} s`
+            : CT ? `🐈 Atrapa al gato · ${Math.ceil(CTt)} s`
+            : RE ? `❓ Reto del curador · ${Math.ceil(REt)} s · mira el mapa`
+            : tq ? `🖼️ Cuadros torcidos: ${tq} (E para enderezar)` : "";
+        if (!t) return;
+        c.font = "800 14px Nunito,sans-serif";
+        const w = c.measureText(t).width + 30;
+        c.fillStyle = "rgba(58,29,18,.88)"; c.beginPath(); c.roundRect(VW / 2 - w / 2, VH - 136, w, 30, 15); c.fill();
+        tx(t, VW / 2, VH - 116, 14, "#fbebc6");
+      }
+      var nxMini = function () {
+        const s = MW / NC, s2 = MH / NR;
+        if (MO) { mm.fillStyle = "#a8324f"; mm.beginPath(); mm.arc((MO.x / T) * s, (MO.y / T) * s2, 5, 0, 7); mm.fill(); }
+        if (RE) { mm.fillStyle = "#7a5bb0"; mm.fillRect((RE.x / T) * s - 3, (RE.y / T) * s2 - 3, 7, 7); }
+        if (CT) { mm.fillStyle = "#e07a05"; mm.fillRect((CT.x / T) * s - 2, (CT.y / T) * s2 - 2, 5, 5); }
+      };
+      /* --- Retos del curador: 3 minijuegos que rotan --- */
+      function nxReto() { RE = null; [mjZoom, mjCrono, mjVF][rj++ % 3](); }
+      function mjZoom() {
+        const n = mez(PM)[0], op = mez([n, ...mez(PM.filter((m) => m !== n)).slice(0, 2)]);
+        $("#fc").innerHTML = `<h2>🔍 Zoom misterioso</h2><p class="muted">¿De qué obra es este pedacito?</p><canvas id="zq" width="300" height="220" style="position:static;inset:auto;width:100%;max-width:340px;height:auto;display:block;margin:0 auto 10px;border:6px solid #c9512f;border-radius:10px"></canvas>${op.map((m) => `<button class="chip" data-m="${m}" type="button" style="display:block;width:100%;margin:6px 0">${D[m][0]}</button>`).join("")}<p class="aviso" id="zr" hidden></p>`;
+        $("#ficha").showModal();
+        const im = new Image();
+        im.onload = () => { const w = im.naturalWidth * 0.3, h = im.naturalHeight * 0.3; $("#zq").getContext("2d").drawImage(im, rnd() * (im.naturalWidth - w), rnd() * (im.naturalHeight - h), w, h, 0, 0, 300, 220); };
+        im.src = "media/" + n + ".jpg";
+        document.querySelectorAll("#fc [data-m]").forEach((b) => (b.onclick = () => {
+          const g = +b.dataset.m === n;
+          document.querySelectorAll("#fc [data-m]").forEach((x) => (x.disabled = 1));
+          b.style.background = g ? "#5aa67f" : "#c9512f";
+          $("#zr").hidden = 0;
+          $("#zr").innerHTML = (g ? "¡Ojo de águila! +40" : "Era «" + D[n][0] + "».") + `<br><button class="btn" data-x type="button" style="margin-top:8px">Seguir</button>`;
+          if (g) suma(40, "jue");
+          tono(g ? 880 : 200, 0.25);
+        }));
+      }
+      function mjCrono() {
+        const a = [];
+        mez(PM.filter(yrOf)).forEach((n) => { if (a.length < 3 && a.every((m) => Math.abs(yrOf(m) - yrOf(n)) >= 2)) a.push(n); });
+        if (a.length < 3) return mjZoom();
+        const ord = [...a].sort((p, q) => yrOf(p) - yrOf(q));
+        let k = 0, mal = 0;
+        $("#fc").innerHTML = `<h2>⏳ Cronología</h2><p class="muted">Toca las tres obras, de la más antigua a la más reciente.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${mez(a).map((n) => `<button type="button" data-m="${n}" style="border:0;border-radius:10px;padding:4px;background:#f5ecd6;color:#3a1d12"><img src="media/t${n}.jpg" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px"><small style="font-weight:800;display:block">${D[n][0]}</small><b class="yy"></b></button>`).join("")}</div><p class="aviso" id="cr">Empieza por la más antigua.</p>`;
+        $("#ficha").showModal();
+        document.querySelectorAll("#fc [data-m]").forEach((b) => (b.onclick = () => {
+          const n = +b.dataset.m;
+          if (b.disabled) return;
+          if (n === ord[k]) {
+            b.disabled = 1; b.style.background = "#bfe3cc"; b.querySelector(".yy").textContent = yrOf(n); k++; tono(700 + k * 120, 0.2);
+            if (k === 3) { const p = mal ? 20 : 50; suma(p, "jue"); $("#cr").innerHTML = `¡Orden perfecto! +${p} puntos.<br><button class="btn" data-x type="button" style="margin-top:8px">Seguir</button>`; }
+            else $("#cr").textContent = "¡Bien! Ahora la siguiente.";
+          } else { mal++; tono(200, 0.2); $("#cr").textContent = "Esa es más reciente. Prueba con otra."; }
+        }));
+      }
+      function mjVF() {
+        const q = mez(PM.filter(yrOf)).slice(0, 6);
+        let i = 0, ok = 0, tm = 0;
+        const paso = () => {
+          clearInterval(tm);
+          if (i >= q.length) {
+            const p = ok * 10; suma(p, "jue");
+            if (ok >= 5) sello("rel", "¡Relámpago! Datos al vuelo.");
+            $("#fc").innerHTML = `<h2>⚡ Relámpago terminado</h2><p>${ok} de ${q.length} aciertos. +${p} puntos.</p><button class="btn" data-x type="button">Seguir</button>`;
+            return;
+          }
+          const n = q[i], y = yrOf(n), real = rnd() < 0.5, yy = real ? y : y + (rnd() < 0.5 ? -1 : 1) * (2 + ((rnd() * 8) | 0));
+          let t = 7, hecho = 0;
+          $("#fc").innerHTML = `<h2>⚡ ¿Verdadero o falso?</h2><p class="muted">${i + 1} de ${q.length} · 7 segundos por pregunta</p><img class="ob" src="media/${n}.jpg" alt=""><p><b>«${D[n][0]}» es de ${yy}.</b></p><div class="bar" style="height:10px"><i id="vt" style="width:100%"></i></div><p style="display:flex;gap:8px"><button class="btn" id="vv" type="button">Verdadero</button><button class="btn s" id="vf" type="button">Falso</button></p>`;
+          const fin = (r) => { if (hecho) return; hecho = 1; clearInterval(tm); if (r === real) ok++; tono(r === real ? 880 : 200, 0.2); i++; setTimeout(paso, 350); };
+          $("#vv").onclick = () => fin(true);
+          $("#vf").onclick = () => fin(false);
+          tm = setInterval(() => { if (!$("#ficha").open) return clearInterval(tm); t -= 0.1; $("#vt").style.width = (t / 7) * 100 + "%"; if (t <= 0) fin(null); }, 100);
+        };
+        paso();
+        $("#ficha").showModal();
+      }
+      /* ===== Selector de eventos con pesos + menú de pruebas con contraseña ===== */
+      const busy = () => MO || CT || RE || GL.length || LU.length || th || ron || ev.ap > 0 || ev.con > 0;
+      const EVS = [
+        { id: "ladron", n: "🥷 Ladrón", w: 14, ok: () => !busy(), f: () => ladron() },
+        { id: "ronda", n: "🔦 Ronda del vigilante", w: 14, ok: () => !busy(), f: () => evRonda() },
+        { id: "frutas", n: "🍊 Lluvia de frutas", ok: () => 1, f: () => {
+          for (let i = 0; i < 15; i++) { const [a, b] = FL[(rnd() * FL.length) | 0]; FR.push({ x: (a + 0.2 + rnd() * 0.6) * T, y: (b + 0.2 + rnd() * 0.6) * T, t: 0 }); }
+          say("¡Lluvia de frutas! Llegó un bodegón nuevo.", 5000); } },
+        { id: "rush", n: "🏃 Guardia apurado", ok: () => !(ev.rush > 0), f: () => { ev.rush = 14; say("¡El guardia sale a toda prisa! Aléjate.", 5000); } },
+        { id: "encargo", n: "📋 Encargo de un visitante", ok: () => !mis, f: () => hablar() },
+        { id: "dato", n: "📢 Dato del museo", ok: () => 1, f: () => { say("📢 Dato del museo: " + datoGuion(), 7000); suma(10, "des"); } },
+        { id: "concierto", n: "🎶 Concierto sorpresa", ok: () => !busy(), f: () => evNuevo(5) },
+        { id: "torcido", n: "🖼️ Cuadro torcido", ok: () => 1, f: () => evNuevo(6) },
+        { id: "obradia", n: "🌟 Obra del día", ok: () => !od, f: () => evNuevo(7) },
+        { id: "toro", n: "🐂 Monstruo: Toro", ok: (f) => !busy() && (f || vis.size >= 2), f: () => evMon("toro") },
+        { id: "gatom", n: "🐈 Monstruo: Gato gordo", ok: (f) => !busy() && (f || vis.size >= 2), f: () => evMon("gato") },
+        { id: "paj", n: "🐦 Monstruo: Pájaro", ok: (f) => !busy() && (f || vis.size >= 2), f: () => evMon("paj") },
+        { id: "apag", n: "🕯️ Apagón y luciérnagas", ok: () => !busy(), f: evApag },
+        { id: "globos", n: "🎈 Fiesta de globos", ok: () => !busy(), f: evGlobos },
+        { id: "gato", n: "😺 Gato fugitivo", ok: () => !busy(), f: evGato },
+        { id: "temblor", n: "🌋 Temblor", ok: () => 1, f: evTemblor },
+        { id: "reto", n: "❓ Reto del curador", ok: () => !busy(), f: evReto },
+      ];
+      const EW = {};
+      EVS.forEach((e) => (EW[e.id] = e.w || 10));
+      function evHecho(e) { e.f(); EVS.forEach((x) => (EW[x.id] = x === e ? 1 : Math.min(40, EW[x.id] + 3))); tono(330, 0.3, 0.2); }
+      function evento() {
+        ev.n++;
+        const l = EVS.filter((e) => e.ok(0)), tot = l.reduce((a, e) => a + EW[e.id], 0);
+        if (!l.length) return;
+        let q = rnd() * tot, e = l[0];
+        for (const x of l) { q -= EW[x.id]; if (q <= 0) { e = x; break; } }
+        evHecho(e);
+      }
+      $("#evs").innerHTML = EVS.map((e) => `<option value="${e.id}">${e.n}</option>`).join("");
+      $("#evb").onclick = () => {
+        const o = $("#evp").hidden;
+        panel("#evp", "#evb", "#eva", o);
+        if (o) { panel("#prog", "#pgb", "#pga", false); panel("#mup", "#mub", "#mua", false); $("#evpw").focus(); }
+      };
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") panel("#evp", "#evb", "#eva", false); });
+      $("#evok").onclick = () => {
+        if ($("#evpw").value === "kevin") { $("#evl").hidden = true; $("#evm").hidden = false; $("#evmsg").textContent = "Elige un evento y pulsa Lanzar."; }
+        else { $("#evmsg").textContent = "Contraseña incorrecta."; $("#evpw").value = ""; }
+      };
+      $("#evpw").onkeydown = (e) => { if (e.key === "Enter") $("#evok").click(); };
+      $("#evgo").onclick = () => {
+        if (!go) return;
+        const e = EVS.find((x) => x.id === $("#evs").value);
+        if (!e.ok(1)) { $("#evmsg").textContent = "Ahora no se puede: hay otro evento en marcha."; return; }
+        $("#evmsg").textContent = "Lanzado: " + e.n;
+        evHecho(e);
+      };
+      /* ===== Menú de objetivos pendientes con guía ===== */
+      let OBJC = null, objL = [];
+      const cerca = (a) => a.slice().sort((p, q) => Math.hypot(p.x - X, p.y - Y) - Math.hypot(q.x - X, q.y - Y))[0];
+      function objList() {
+        const l = [], sin = (k) => OBV.filter((f) => f.k === k && !vis.has(f.n));
+        if (th) l.push({ t: "🥷 Atrapa al ladrón", s: `va por «${th.f.ti}»`, get: () => th && { x: th.x, y: th.y, t: "Guía: ¡atrapa al ladrón!" } });
+        if (MO) l.push({ t: "🌵 Lleva al monstruo a un cactus", s: "o escóndete en una caja", get: () => { const q = MO && cerca(CA); return q && { x: q.x, y: q.y, t: "Guía: el cactus más cercano" }; } });
+        if (LU.length) l.push({ t: "🕯️ Recoge las luciérnagas", s: `faltan ${LU.length}`, get: () => { const q = LU.length && cerca(LU); return q && { x: q.x, y: q.y, t: "Guía: luciérnaga más cercana" }; } });
+        if (GL.length) l.push({ t: "🎈 Revienta los globos", s: `quedan ${GL.length}`, get: () => { const q = GL.length && cerca(GL); return q && { x: q.x, y: q.y, t: "Guía: globo más cercano" }; } });
+        if (CT) l.push({ t: "😺 Atrapa al gato fugitivo", s: "se cuela por las grietas", get: () => CT && { x: CT.x, y: CT.y, t: "Guía: ¡el gato!" } });
+        if (RE) l.push({ t: "❓ Reto del curador", s: "pulsa E en el podio", get: () => RE && { x: RE.x, y: RE.y, t: "Guía: reto del curador" } });
+        if (mis) l.push({ t: "📋 Encargo del visitante", s: D[mis.n][1], get: () => { const f = mis && fr.find((q) => q.n === mis.n); return f && { x: f.x, y: f.y, t: "Guía: la obra del encargo" }; } });
+        if (od) l.push({ t: "🌟 Obra del día (puntos dobles)", s: D[od][0], get: () => { const f = od && fr.find((q) => q.n === od); return f && { x: f.x, y: f.y, t: "Guía: obra del día" }; } });
+        const tq = fr.filter((f) => f.cr > 0).length;
+        if (tq) l.push({ t: `🖼️ Endereza cuadros torcidos (${tq})`, s: "pulsa E frente a cada uno", get: () => { const q = cerca(fr.filter((f) => f.cr > 0)); return q && { x: q.x, y: q.y, t: "Guía: cuadro torcido" }; } });
+        SALAS.concat(OPC).forEach((k) => {
+          const op = OPC.includes(k), t = op ? OBH.filter((f) => f.k === k && !vis.has(f.n)) : sin(k);
+          if (t.length) l.push({ t: `🏠 Casa ${SN[k]}${op ? " (opcional)" : ""}`, s: `faltan ${t.length} obras`, o: op ? 1 : 0, get: () => { const q = cerca(op ? OBH.filter((f) => f.k === k && !vis.has(f.n)) : sin(k)); return q && { x: q.x, y: q.y, t: `Guía: obra sin ver en la Casa ${SN[k]}` }; } });
+        });
+        if (!OBV.some((f) => !vis.has(f.n))) l.push({ t: "🏁 Finalizar recorrido", s: "ya viste todas las obras", get: () => ({ x: EX.x, y: EX.y, t: "Guía: la salida" }) });
+        return l;
+      }
+      function objPinta() {
+        objL = objList();
+        $("#obn").textContent = objL.length;
+        if ($("#obp").hidden) return;
+        $("#obl").innerHTML = objL.map((o, i) => `<button type="button" class="chip" data-i="${i}">${o.t}<small>${o.s}</small></button>`).join("") || "<small>Nada pendiente por ahora.</small>";
+        $("#obx").hidden = !OBJC;
+      }
+      $("#obb").onclick = () => { const o = $("#obp").hidden; panel("#obp", "#obb", "#oba", o); if (o) objPinta(); };
+      $("#obl").onclick = (e) => {
+        const b = e.target.closest("[data-i]");
+        if (!b) return;
+        OBJC = objL[+b.dataset.i]; tono(660, 0.2, 0.12);
+        say("🎯 Guía activada: sigue la flecha.", 3500);
+        panel("#obp", "#obb", "#oba", false);
+      };
+      $("#obx").onclick = () => { OBJC = null; say("Guía desactivada.", 2500); objPinta(); };
+      const PN = [["#prog", "#pgb", "#pga"], ["#mup", "#mub", "#mua"], ["#evp", "#evb", "#eva"], ["#obp", "#obb", "#oba"]];
+      PN.forEach(([p, b]) => $(b).addEventListener("click", () => { if (!$(p).hidden) PN.forEach(([p2, b2, a2]) => p2 !== p && panel(p2, b2, a2, false)); }));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") panel("#obp", "#obb", "#oba", false); });
+      setInterval(() => go && objPinta(), 700);
+      const nxMini0 = nxMini;
+      nxMini = function () { nxMini0(); if (OBJC && MT) { mm.strokeStyle = "#ffd23f"; mm.lineWidth = 2; mm.beginPath(); mm.arc((MT.x / T) * (MW / NC), (MT.y / T) * (MH / NR), 5, 0, 7); mm.stroke(); } };
       hud();
       requestAnimationFrame(loop);
     </script>
